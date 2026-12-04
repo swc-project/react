@@ -610,4 +610,4 @@ exports.useSyncExternalStore = function (
 exports.useTransition = function () {
   return ReactSharedInternals.H.useTransition();
 };
-exports.version = "19.3.0-www-modern-5a64432a-20261202";
+exports.version = "19.3.0-www-modern-5ee46763-20261204";

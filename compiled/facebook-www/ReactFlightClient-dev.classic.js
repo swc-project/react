@@ -5376,10 +5376,10 @@ __DEV__ &&
       return hook.checkDCE ? !0 : !1;
     })({
       bundleType: 1,
-      version: "19.3.0-www-classic-5a64432a-20261202",
+      version: "19.3.0-www-classic-5ee46763-20261204",
       rendererPackageName: "react-flight-server-fb",
       currentDispatcherRef: ReactSharedInternals,
-      reconcilerVersion: "19.3.0-www-classic-5a64432a-20261202",
+      reconcilerVersion: "19.3.0-www-classic-5ee46763-20261204",
       getCurrentComponentInfo: function () {
         return currentOwnerInDEV;
       }

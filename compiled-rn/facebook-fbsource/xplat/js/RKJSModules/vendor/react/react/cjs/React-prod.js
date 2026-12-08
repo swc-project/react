@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<24289451563cfaf865cbbdb11b695d6f>>
+ * @generated SignedSource<<2ca747479337b1bf04806c10ee57f500>>
  */
 
 "use strict";
@@ -600,4 +600,4 @@ exports.useSyncExternalStore = function (
 exports.useTransition = function () {
   return ReactSharedInternals.H.useTransition();
 };
-exports.version = "19.3.0-native-fb-5ee46763-20261204";
+exports.version = "19.3.0-native-fb-fa6c56af-20261208";

@@ -12,7 +12,7 @@
  * @lightSyntaxTransform
  * @preventMunge
  * @oncall react_core
- * @generated SignedSource<<7b1a1ba8a36d1d71f92436bb79bb0a0c>>
+ * @generated SignedSource<<7584796ac7f57d5af5260ae32a4c2003>>
  */
 
 'use strict';
@@ -26,7 +26,7 @@ var BabelParser = require('@babel/parser');
 var v4 = require('zod/v4');
 var v4$1 = require('zod-validation-error/v4');
 var crypto = require('crypto');
-var HermesParser = require('hermes-parser');
+var FlowParser = require('flow-parser');
 var util = require('util');
 
 const SETTINGS_KEY = 'react-hooks';
@@ -31773,7 +31773,7 @@ function defaultModuleTypeProvider(moduleName) {
     return null;
 }
 
-var _Environment_instances, _Environment_globals, _Environment_shapes, _Environment_moduleTypes, _Environment_nextIdentifer, _Environment_nextBlock, _Environment_nextScope, _Environment_scope, _Environment_outlinedFunctions, _Environment_contextIdentifiers, _Environment_hoistedIdentifiers, _Environment_flowTypeEnvironment, _Environment_errors, _Environment_resolveModuleType, _Environment_isKnownReactModule, _Environment_getCustomHookType;
+var _Environment_instances, _Environment_globals, _Environment_shapes, _Environment_moduleTypes, _Environment_nextIdentifer, _Environment_nextBlock, _Environment_nextScope, _Environment_scope, _Environment_outlinedFunctions, _Environment_contextIdentifiers, _Environment_hoistedIdentifiers, _Environment_shadowedGlobals, _Environment_flowTypeEnvironment, _Environment_errors, _Environment_resolveModuleType, _Environment_isKnownReactModule, _Environment_getCustomHookType;
 const ExternalFunctionSchema = v4.z.object({
     source: v4.z.string(),
     importSpecifierName: v4.z.string(),
@@ -31849,6 +31849,7 @@ class Environment {
         _Environment_outlinedFunctions.set(this, []);
         _Environment_contextIdentifiers.set(this, void 0);
         _Environment_hoistedIdentifiers.set(this, void 0);
+        _Environment_shadowedGlobals.set(this, new Map());
         _Environment_flowTypeEnvironment.set(this, void 0);
         _Environment_errors.set(this, new CompilerError());
         __classPrivateFieldSet(this, _Environment_scope, scope, "f");
@@ -32003,6 +32004,23 @@ class Environment {
     isContextIdentifier(node) {
         return __classPrivateFieldGet(this, _Environment_contextIdentifiers, "f").has(node);
     }
+    isGlobalShadowed(name) {
+        const cached = __classPrivateFieldGet(this, _Environment_shadowedGlobals, "f").get(name);
+        if (cached !== undefined) {
+            return cached;
+        }
+        let isShadowed = false;
+        if (this.programContext.scope.hasReference(name)) {
+            isShadowed = this.parentFunction.scope.getBinding(name) != null;
+            this.parentFunction.traverse({
+                Scopable(path) {
+                    isShadowed || (isShadowed = path.scope.hasOwnBinding(name));
+                },
+            });
+        }
+        __classPrivateFieldGet(this, _Environment_shadowedGlobals, "f").set(name, isShadowed);
+        return isShadowed;
+    }
     isHoistedIdentifier(node) {
         return __classPrivateFieldGet(this, _Environment_hoistedIdentifiers, "f").has(node);
     }
@@ -32146,7 +32164,7 @@ class Environment {
         __classPrivateFieldGet(this, _Environment_hoistedIdentifiers, "f").add(node);
     }
 }
-_Environment_globals = new WeakMap(), _Environment_shapes = new WeakMap(), _Environment_moduleTypes = new WeakMap(), _Environment_nextIdentifer = new WeakMap(), _Environment_nextBlock = new WeakMap(), _Environment_nextScope = new WeakMap(), _Environment_scope = new WeakMap(), _Environment_outlinedFunctions = new WeakMap(), _Environment_contextIdentifiers = new WeakMap(), _Environment_hoistedIdentifiers = new WeakMap(), _Environment_flowTypeEnvironment = new WeakMap(), _Environment_errors = new WeakMap(), _Environment_instances = new WeakSet(), _Environment_resolveModuleType = function _Environment_resolveModuleType(moduleName, loc) {
+_Environment_globals = new WeakMap(), _Environment_shapes = new WeakMap(), _Environment_moduleTypes = new WeakMap(), _Environment_nextIdentifer = new WeakMap(), _Environment_nextBlock = new WeakMap(), _Environment_nextScope = new WeakMap(), _Environment_scope = new WeakMap(), _Environment_outlinedFunctions = new WeakMap(), _Environment_contextIdentifiers = new WeakMap(), _Environment_hoistedIdentifiers = new WeakMap(), _Environment_shadowedGlobals = new WeakMap(), _Environment_flowTypeEnvironment = new WeakMap(), _Environment_errors = new WeakMap(), _Environment_instances = new WeakSet(), _Environment_resolveModuleType = function _Environment_resolveModuleType(moduleName, loc) {
     var _a;
     let moduleType = __classPrivateFieldGet(this, _Environment_moduleTypes, "f").get(moduleName);
     if (moduleType === undefined) {
@@ -35112,8 +35130,8 @@ class Driver {
                     !this.cx.isScheduled(terminal.fallthrough)
                     ? terminal.fallthrough
                     : null;
-                if (fallthroughId !== null) {
-                    const scheduleId = this.cx.schedule(fallthroughId, 'switch');
+                if (!this.cx.isScheduled(terminal.fallthrough)) {
+                    const scheduleId = this.cx.schedule(terminal.fallthrough, 'switch');
                     scheduleIds.push(scheduleId);
                 }
                 const cases = [];
@@ -35893,13 +35911,13 @@ let Context$2 = class Context {
         return __classPrivateFieldGet(this, _Context_scheduled, "f").has(block) || __classPrivateFieldGet(this, _Context_catchHandlers, "f").has(block);
     }
     getBreakTarget(block) {
-        let hasPrecedingLoop = false;
+        let hasInterveningBreakable = false;
         for (let i = __classPrivateFieldGet(this, _Context_controlFlowStack, "f").length - 1; i >= 0; i--) {
             const target = __classPrivateFieldGet(this, _Context_controlFlowStack, "f")[i];
             if (target.block === block) {
                 let type;
                 if (target.type === 'loop') {
-                    type = hasPrecedingLoop ? 'labeled' : 'unlabeled';
+                    type = hasInterveningBreakable ? 'labeled' : 'unlabeled';
                 }
                 else if (i === __classPrivateFieldGet(this, _Context_controlFlowStack, "f").length - 1) {
                     type = 'implicit';
@@ -35912,7 +35930,7 @@ let Context$2 = class Context {
                     type,
                 };
             }
-            hasPrecedingLoop || (hasPrecedingLoop = target.type === 'loop');
+            hasInterveningBreakable || (hasInterveningBreakable = target.type === 'loop' || target.type === 'switch');
         }
         CompilerError.invariant(false, {
             reason: 'Expected a break target',
@@ -36180,7 +36198,7 @@ function codegenFunction(fn, { uniqueIdentifiers, fbtOperands, }) {
                 libExports$1.forStatement(libExports$1.variableDeclaration('let', [
                     libExports$1.variableDeclarator(libExports$1.identifier(index), libExports$1.numericLiteral(0)),
                 ]), libExports$1.binaryExpression('<', libExports$1.identifier(index), libExports$1.numericLiteral(cacheCount)), libExports$1.assignmentExpression('+=', libExports$1.identifier(index), libExports$1.numericLiteral(1)), libExports$1.blockStatement([
-                    libExports$1.expressionStatement(libExports$1.assignmentExpression('=', libExports$1.memberExpression(libExports$1.identifier(cx.synthesizeName('$')), libExports$1.identifier(index), true), libExports$1.callExpression(libExports$1.memberExpression(libExports$1.identifier('Symbol'), libExports$1.identifier('for')), [libExports$1.stringLiteral(MEMO_CACHE_SENTINEL)]))),
+                    libExports$1.expressionStatement(libExports$1.assignmentExpression('=', libExports$1.memberExpression(libExports$1.identifier(cx.synthesizeName('$')), libExports$1.identifier(index), true), createSymbolFor(fn.env, MEMO_CACHE_SENTINEL))),
                 ])),
                 libExports$1.expressionStatement(libExports$1.assignmentExpression('=', libExports$1.memberExpression(libExports$1.identifier(cx.synthesizeName('$')), libExports$1.numericLiteral(fastRefreshState.cacheIndex), true), libExports$1.stringLiteral(fastRefreshState.hash))),
             ])));
@@ -36455,7 +36473,7 @@ function codegenReactiveScope(cx, statements, scope, block) {
             description: `Scope '@${scope.id}' has no declarations`,
             loc: GeneratedSource,
         });
-        testCondition = libExports$1.binaryExpression('===', libExports$1.memberExpression(libExports$1.identifier(cx.synthesizeName('$')), libExports$1.numericLiteral(firstOutputIndex), true), libExports$1.callExpression(libExports$1.memberExpression(libExports$1.identifier('Symbol'), libExports$1.identifier('for')), [libExports$1.stringLiteral(MEMO_CACHE_SENTINEL)]));
+        testCondition = libExports$1.binaryExpression('===', libExports$1.memberExpression(libExports$1.identifier(cx.synthesizeName('$')), libExports$1.numericLiteral(firstOutputIndex), true), createSymbolFor(cx.env, MEMO_CACHE_SENTINEL));
     }
     let computationBlock = codegenBlock(cx, block);
     let memoStatement;
@@ -36474,8 +36492,16 @@ function codegenReactiveScope(cx, statements, scope, block) {
             loc: earlyReturnValue.loc,
         });
         const name = earlyReturnValue.value.name.value;
-        statements.push(libExports$1.ifStatement(libExports$1.binaryExpression('!==', libExports$1.identifier(name), libExports$1.callExpression(libExports$1.memberExpression(libExports$1.identifier('Symbol'), libExports$1.identifier('for')), [libExports$1.stringLiteral(EARLY_RETURN_SENTINEL)])), libExports$1.blockStatement([libExports$1.returnStatement(libExports$1.identifier(name))])));
+        statements.push(libExports$1.ifStatement(libExports$1.binaryExpression('!==', libExports$1.identifier(name), createSymbolFor(cx.env, EARLY_RETURN_SENTINEL)), libExports$1.blockStatement([libExports$1.returnStatement(libExports$1.identifier(name))])));
     }
+}
+function createSymbolFor(env, name) {
+    const symbol = env.isGlobalShadowed('Symbol')
+        ? libExports$1.memberExpression(libExports$1.identifier('globalThis'), libExports$1.identifier('Symbol'))
+        : libExports$1.identifier('Symbol');
+    return libExports$1.callExpression(libExports$1.memberExpression(symbol, libExports$1.identifier('for')), [
+        libExports$1.stringLiteral(name),
+    ]);
 }
 function codegenTerminal(cx, terminal) {
     switch (terminal.kind) {
@@ -38397,18 +38423,22 @@ let Transform$3 = class Transform extends ReactiveFunctionTransform {
                 const symbolTemp = createTemporaryPlace(this.env, loc);
                 const forTemp = createTemporaryPlace(this.env, loc);
                 const argTemp = createTemporaryPlace(this.env, loc);
+                const isSymbolShadowed = this.env.isGlobalShadowed('Symbol');
+                const globalTemp = isSymbolShadowed
+                    ? createTemporaryPlace(this.env, loc)
+                    : symbolTemp;
                 scopeBlock.instructions = [
                     {
                         kind: 'instruction',
                         instruction: {
                             id: makeInstructionId(0),
                             loc,
-                            lvalue: Object.assign({}, symbolTemp),
+                            lvalue: Object.assign({}, globalTemp),
                             value: {
                                 kind: 'LoadGlobal',
                                 binding: {
                                     kind: 'Global',
-                                    name: 'Symbol',
+                                    name: isSymbolShadowed ? 'globalThis' : 'Symbol',
                                 },
                                 loc,
                             },
@@ -38494,6 +38524,22 @@ let Transform$3 = class Transform extends ReactiveFunctionTransform {
                         },
                     },
                 ];
+                if (isSymbolShadowed) {
+                    scopeBlock.instructions.splice(1, 0, {
+                        kind: 'instruction',
+                        instruction: {
+                            id: makeInstructionId(0),
+                            loc,
+                            lvalue: Object.assign({}, symbolTemp),
+                            value: {
+                                kind: 'PropertyLoad',
+                                object: Object.assign({}, globalTemp),
+                                property: makePropertyLiteral('Symbol'),
+                                loc,
+                            },
+                        },
+                    });
+                }
             }
             else {
                 parentState.earlyReturnValue = earlyReturnValue;
@@ -52284,7 +52330,7 @@ function runReactCompilerImpl({ sourceCode, filename, userOpts, }) {
     }
     else {
         try {
-            babelAST = HermesParser.parse(sourceCode.text, {
+            babelAST = FlowParser.parse(sourceCode.text, {
                 babel: true,
                 enableExperimentalComponentSyntax: true,
                 sourceFilename: filename,

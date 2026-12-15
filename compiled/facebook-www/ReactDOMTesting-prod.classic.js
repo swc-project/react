@@ -21339,14 +21339,14 @@ function getCrossOriginStringAs(as, input) {
 }
 var isomorphicReactPackageVersion$jscomp$inline_2113 = React.version;
 if (
-  "19.3.0-www-classic-c9de4211-20261212" !==
+  "19.3.0-www-classic-735150f8-20261215" !==
   isomorphicReactPackageVersion$jscomp$inline_2113
 )
   throw Error(
     formatProdErrorMessage(
       527,
       isomorphicReactPackageVersion$jscomp$inline_2113,
-      "19.3.0-www-classic-c9de4211-20261212"
+      "19.3.0-www-classic-735150f8-20261215"
     )
   );
 Internals.findDOMNode = function (componentOrElement) {
@@ -21364,10 +21364,10 @@ Internals.Events = [
 ];
 var internals$jscomp$inline_2651 = {
   bundleType: 0,
-  version: "19.3.0-www-classic-c9de4211-20261212",
+  version: "19.3.0-www-classic-735150f8-20261215",
   rendererPackageName: "react-dom",
   currentDispatcherRef: ReactSharedInternals,
-  reconcilerVersion: "19.3.0-www-classic-c9de4211-20261212"
+  reconcilerVersion: "19.3.0-www-classic-735150f8-20261215"
 };
 if ("undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) {
   var hook$jscomp$inline_2652 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
@@ -21962,4 +21962,4 @@ exports.useFormState = function (action, initialState, permalink) {
 exports.useFormStatus = function () {
   return ReactSharedInternals.H.useHostTransitionStatus();
 };
-exports.version = "19.3.0-www-classic-c9de4211-20261212";
+exports.version = "19.3.0-www-classic-735150f8-20261215";

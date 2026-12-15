@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<313464db86a9f5d103303a74cc0bae50>>
+ * @generated SignedSource<<f24c46195dd8f8c33c74011c72cc9ca8>>
  */
 
 /*
@@ -32317,11 +32317,11 @@ __DEV__ &&
     };
     (function () {
       var isomorphicReactPackageVersion = React.version;
-      if ("19.3.0-native-fb-c9de4211-20261212" !== isomorphicReactPackageVersion)
+      if ("19.3.0-native-fb-735150f8-20261215" !== isomorphicReactPackageVersion)
         throw Error(
           'Incompatible React versions: The "react" and "react-dom" packages must have the exact same version. Instead got:\n  - react:      ' +
             (isomorphicReactPackageVersion +
-              "\n  - react-dom:  19.3.0-native-fb-c9de4211-20261212\nLearn more: https://react.dev/warnings/version-mismatch")
+              "\n  - react-dom:  19.3.0-native-fb-735150f8-20261215\nLearn more: https://react.dev/warnings/version-mismatch")
         );
     })();
     ("function" === typeof Map &&
@@ -32358,10 +32358,10 @@ __DEV__ &&
       !(function () {
         var internals = {
           bundleType: 1,
-          version: "19.3.0-native-fb-c9de4211-20261212",
+          version: "19.3.0-native-fb-735150f8-20261215",
           rendererPackageName: "react-dom",
           currentDispatcherRef: ReactSharedInternals,
-          reconcilerVersion: "19.3.0-native-fb-c9de4211-20261212"
+          reconcilerVersion: "19.3.0-native-fb-735150f8-20261215"
         };
         internals.overrideHookState = overrideHookState;
         internals.overrideHookStateDeletePath = overrideHookStateDeletePath;
@@ -32509,5 +32509,5 @@ __DEV__ &&
       listenToAllSupportedEvents(container);
       return new ReactDOMHydrationRoot(initialChildren);
     };
-    exports.version = "19.3.0-native-fb-c9de4211-20261212";
+    exports.version = "19.3.0-native-fb-735150f8-20261215";
   })();

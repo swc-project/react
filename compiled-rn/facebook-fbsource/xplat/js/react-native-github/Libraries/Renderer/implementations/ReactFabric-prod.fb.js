@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<1f7486a865445ce6c45861bc55273fd8>>
+ * @generated SignedSource<<abc3197c4e95ced67fa061f756c9e8cb>>
  */
 
 "use strict";
@@ -11517,26 +11517,26 @@ batchedUpdatesImpl = function (fn, a) {
   return fn(a);
 };
 var roots = new Map(),
-  internals$jscomp$inline_1226 = {
+  internals$jscomp$inline_1225 = {
     bundleType: 0,
-    version: "19.3.0-native-fb-735150f8-20261215",
+    version: "19.3.0-native-fb-adf789de-20261216",
     rendererPackageName: "react-native-renderer",
     currentDispatcherRef: ReactSharedInternals,
-    reconcilerVersion: "19.3.0-native-fb-735150f8-20261215"
+    reconcilerVersion: "19.3.0-native-fb-adf789de-20261216"
   };
 null !== extraDevToolsConfig &&
-  (internals$jscomp$inline_1226.rendererConfig = extraDevToolsConfig);
+  (internals$jscomp$inline_1225.rendererConfig = extraDevToolsConfig);
 if ("undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) {
-  var hook$jscomp$inline_1528 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+  var hook$jscomp$inline_1527 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
   if (
-    !hook$jscomp$inline_1528.isDisabled &&
-    hook$jscomp$inline_1528.supportsFiber
+    !hook$jscomp$inline_1527.isDisabled &&
+    hook$jscomp$inline_1527.supportsFiber
   )
     try {
-      (rendererID = hook$jscomp$inline_1528.inject(
-        internals$jscomp$inline_1226
+      (rendererID = hook$jscomp$inline_1527.inject(
+        internals$jscomp$inline_1225
       )),
-        (injectedHook = hook$jscomp$inline_1528);
+        (injectedHook = hook$jscomp$inline_1527);
     } catch (err) {}
 }
 exports.createPortal = function (children, containerTag) {
@@ -11636,12 +11636,16 @@ exports.render = function (
   if (!concurrentRoot) throw Error("render: Unsupported Legacy Mode API.");
   concurrentRoot = roots.get(containerTag);
   if (!concurrentRoot) {
-    concurrentRoot = nativeOnUncaughtError;
-    var onCaughtError = nativeOnCaughtError,
+    concurrentRoot = "";
+    var onUncaughtError = nativeOnUncaughtError,
+      onCaughtError = nativeOnCaughtError,
       onRecoverableError = defaultOnRecoverableError;
     options &&
+      void 0 !== options.identifierPrefix &&
+      (concurrentRoot = options.identifierPrefix);
+    options &&
       void 0 !== options.onUncaughtError &&
-      (concurrentRoot = options.onUncaughtError);
+      (onUncaughtError = options.onUncaughtError);
     options &&
       void 0 !== options.onCaughtError &&
       (onCaughtError = options.onCaughtError);
@@ -11661,27 +11665,27 @@ exports.render = function (
     concurrentRoot = new FiberRootNode(
       rootInstance,
       !1,
-      "",
       concurrentRoot,
+      onUncaughtError,
       onCaughtError,
       onRecoverableError,
       options,
       null
     );
     concurrentRoot.hydrationCallbacks = null;
-    onCaughtError = createFiber(3, null, null, 1);
-    concurrentRoot.current = onCaughtError;
-    onCaughtError.stateNode = concurrentRoot;
-    onRecoverableError = createCache();
-    onRecoverableError.refCount++;
-    concurrentRoot.pooledCache = onRecoverableError;
-    onRecoverableError.refCount++;
-    onCaughtError.memoizedState = {
+    onUncaughtError = createFiber(3, null, null, 1);
+    concurrentRoot.current = onUncaughtError;
+    onUncaughtError.stateNode = concurrentRoot;
+    onCaughtError = createCache();
+    onCaughtError.refCount++;
+    concurrentRoot.pooledCache = onCaughtError;
+    onCaughtError.refCount++;
+    onUncaughtError.memoizedState = {
       element: null,
       isDehydrated: !1,
-      cache: onRecoverableError
+      cache: onCaughtError
     };
-    initializeUpdateQueue(onCaughtError);
+    initializeUpdateQueue(onUncaughtError);
     void 0 === isomorphicDefaultTransitionIndicator
       ? (isomorphicDefaultTransitionIndicator = options)
       : isomorphicDefaultTransitionIndicator !== options &&

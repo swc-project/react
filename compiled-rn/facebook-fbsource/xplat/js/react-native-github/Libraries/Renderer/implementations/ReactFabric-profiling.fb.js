@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<cf85e9396d375a9f72a65e165c35fc4e>>
+ * @generated SignedSource<<cc17c0bd8000c12b7a505269c94c44a5>>
  */
 
 "use strict";
@@ -13521,16 +13521,16 @@ batchedUpdatesImpl = function (fn, a) {
   return fn(a);
 };
 var roots = new Map(),
-  internals$jscomp$inline_1549 = {
+  internals$jscomp$inline_1548 = {
     bundleType: 0,
-    version: "19.3.0-native-fb-735150f8-20261215",
+    version: "19.3.0-native-fb-adf789de-20261216",
     rendererPackageName: "react-native-renderer",
     currentDispatcherRef: ReactSharedInternals,
-    reconcilerVersion: "19.3.0-native-fb-735150f8-20261215"
+    reconcilerVersion: "19.3.0-native-fb-adf789de-20261216"
   };
 null !== extraDevToolsConfig &&
-  (internals$jscomp$inline_1549.rendererConfig = extraDevToolsConfig);
-internals$jscomp$inline_1549.getLaneLabelMap = function () {
+  (internals$jscomp$inline_1548.rendererConfig = extraDevToolsConfig);
+internals$jscomp$inline_1548.getLaneLabelMap = function () {
   for (
     var map = new Map(), lane = 1, index$177 = 0;
     31 > index$177;
@@ -13542,20 +13542,20 @@ internals$jscomp$inline_1549.getLaneLabelMap = function () {
   }
   return map;
 };
-internals$jscomp$inline_1549.injectProfilingHooks = function (profilingHooks) {
+internals$jscomp$inline_1548.injectProfilingHooks = function (profilingHooks) {
   injectedProfilingHooks = profilingHooks;
 };
 if ("undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) {
-  var hook$jscomp$inline_1885 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+  var hook$jscomp$inline_1884 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
   if (
-    !hook$jscomp$inline_1885.isDisabled &&
-    hook$jscomp$inline_1885.supportsFiber
+    !hook$jscomp$inline_1884.isDisabled &&
+    hook$jscomp$inline_1884.supportsFiber
   )
     try {
-      (rendererID = hook$jscomp$inline_1885.inject(
-        internals$jscomp$inline_1549
+      (rendererID = hook$jscomp$inline_1884.inject(
+        internals$jscomp$inline_1548
       )),
-        (injectedHook = hook$jscomp$inline_1885);
+        (injectedHook = hook$jscomp$inline_1884);
     } catch (err) {}
 }
 exports.createPortal = function (children, containerTag) {
@@ -13655,12 +13655,16 @@ exports.render = function (
   if (!concurrentRoot) throw Error("render: Unsupported Legacy Mode API.");
   concurrentRoot = roots.get(containerTag);
   if (!concurrentRoot) {
-    concurrentRoot = nativeOnUncaughtError;
-    var onCaughtError = nativeOnCaughtError,
+    concurrentRoot = "";
+    var onUncaughtError = nativeOnUncaughtError,
+      onCaughtError = nativeOnCaughtError,
       onRecoverableError = defaultOnRecoverableError;
     options &&
+      void 0 !== options.identifierPrefix &&
+      (concurrentRoot = options.identifierPrefix);
+    options &&
       void 0 !== options.onUncaughtError &&
-      (concurrentRoot = options.onUncaughtError);
+      (onUncaughtError = options.onUncaughtError);
     options &&
       void 0 !== options.onCaughtError &&
       (onCaughtError = options.onCaughtError);
@@ -13680,29 +13684,29 @@ exports.render = function (
     concurrentRoot = new FiberRootNode(
       rootInstance,
       !1,
-      "",
       concurrentRoot,
+      onUncaughtError,
       onCaughtError,
       onRecoverableError,
       options,
       null
     );
     concurrentRoot.hydrationCallbacks = null;
-    onCaughtError = 1;
-    isDevToolsPresent && (onCaughtError |= 2);
-    onCaughtError = createFiber(3, null, null, onCaughtError);
-    concurrentRoot.current = onCaughtError;
-    onCaughtError.stateNode = concurrentRoot;
-    onRecoverableError = createCache();
-    onRecoverableError.refCount++;
-    concurrentRoot.pooledCache = onRecoverableError;
-    onRecoverableError.refCount++;
-    onCaughtError.memoizedState = {
+    onUncaughtError = 1;
+    isDevToolsPresent && (onUncaughtError |= 2);
+    onUncaughtError = createFiber(3, null, null, onUncaughtError);
+    concurrentRoot.current = onUncaughtError;
+    onUncaughtError.stateNode = concurrentRoot;
+    onCaughtError = createCache();
+    onCaughtError.refCount++;
+    concurrentRoot.pooledCache = onCaughtError;
+    onCaughtError.refCount++;
+    onUncaughtError.memoizedState = {
       element: null,
       isDehydrated: !1,
-      cache: onRecoverableError
+      cache: onCaughtError
     };
-    initializeUpdateQueue(onCaughtError);
+    initializeUpdateQueue(onUncaughtError);
     void 0 === isomorphicDefaultTransitionIndicator
       ? (isomorphicDefaultTransitionIndicator = options)
       : isomorphicDefaultTransitionIndicator !== options &&

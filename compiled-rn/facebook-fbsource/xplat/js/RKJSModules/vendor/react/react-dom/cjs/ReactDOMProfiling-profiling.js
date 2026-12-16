@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<382b5b3e4e69e70b531a2fd0843c4b50>>
+ * @generated SignedSource<<0f208ce5debab68e15a16e9c702d7a24>>
  */
 
 /*
@@ -16624,20 +16624,20 @@ function debounceScrollEnd(targetInst, nativeEvent, nativeEventTarget) {
     (nativeEventTarget[internalScrollTimer] = targetInst));
 }
 for (
-  var i$jscomp$inline_2055 = 0;
-  i$jscomp$inline_2055 < simpleEventPluginEvents.length;
-  i$jscomp$inline_2055++
+  var i$jscomp$inline_2054 = 0;
+  i$jscomp$inline_2054 < simpleEventPluginEvents.length;
+  i$jscomp$inline_2054++
 ) {
-  var eventName$jscomp$inline_2056 =
-      simpleEventPluginEvents[i$jscomp$inline_2055],
-    domEventName$jscomp$inline_2057 =
-      eventName$jscomp$inline_2056.toLowerCase(),
-    capitalizedEvent$jscomp$inline_2058 =
-      eventName$jscomp$inline_2056[0].toUpperCase() +
-      eventName$jscomp$inline_2056.slice(1);
+  var eventName$jscomp$inline_2055 =
+      simpleEventPluginEvents[i$jscomp$inline_2054],
+    domEventName$jscomp$inline_2056 =
+      eventName$jscomp$inline_2055.toLowerCase(),
+    capitalizedEvent$jscomp$inline_2057 =
+      eventName$jscomp$inline_2055[0].toUpperCase() +
+      eventName$jscomp$inline_2055.slice(1);
   registerSimpleEvent(
-    domEventName$jscomp$inline_2057,
-    "on" + capitalizedEvent$jscomp$inline_2058
+    domEventName$jscomp$inline_2056,
+    "on" + capitalizedEvent$jscomp$inline_2057
   );
 }
 registerSimpleEvent(ANIMATION_CANCEL, "onAnimationCancel");
@@ -21674,16 +21674,16 @@ ReactDOMHydrationRoot.prototype.unstable_scheduleHydration = function (target) {
     0 === i && attemptExplicitHydrationTarget(target);
   }
 };
-var isomorphicReactPackageVersion$jscomp$inline_2495 = React.version;
+var isomorphicReactPackageVersion$jscomp$inline_2494 = React.version;
 if (
-  "19.3.0-native-fb-735150f8-20261215" !==
-  isomorphicReactPackageVersion$jscomp$inline_2495
+  "19.3.0-native-fb-adf789de-20261216" !==
+  isomorphicReactPackageVersion$jscomp$inline_2494
 )
   throw Error(
     formatProdErrorMessage(
       527,
-      isomorphicReactPackageVersion$jscomp$inline_2495,
-      "19.3.0-native-fb-735150f8-20261215"
+      isomorphicReactPackageVersion$jscomp$inline_2494,
+      "19.3.0-native-fb-adf789de-20261216"
     )
   );
 ReactDOMSharedInternals.findDOMNode = function (componentOrElement) {
@@ -21703,12 +21703,12 @@ ReactDOMSharedInternals.findDOMNode = function (componentOrElement) {
     null === componentOrElement ? null : componentOrElement.stateNode;
   return componentOrElement;
 };
-var internals$jscomp$inline_2502 = {
+var internals$jscomp$inline_2501 = {
   bundleType: 0,
-  version: "19.3.0-native-fb-735150f8-20261215",
+  version: "19.3.0-native-fb-adf789de-20261216",
   rendererPackageName: "react-dom",
   currentDispatcherRef: ReactSharedInternals,
-  reconcilerVersion: "19.3.0-native-fb-735150f8-20261215",
+  reconcilerVersion: "19.3.0-native-fb-adf789de-20261216",
   getLaneLabelMap: function () {
     for (
       var map = new Map(), lane = 1, index$343 = 0;
@@ -21726,16 +21726,16 @@ var internals$jscomp$inline_2502 = {
   }
 };
 if ("undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) {
-  var hook$jscomp$inline_3105 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+  var hook$jscomp$inline_3104 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
   if (
-    !hook$jscomp$inline_3105.isDisabled &&
-    hook$jscomp$inline_3105.supportsFiber
+    !hook$jscomp$inline_3104.isDisabled &&
+    hook$jscomp$inline_3104.supportsFiber
   )
     try {
-      (rendererID = hook$jscomp$inline_3105.inject(
-        internals$jscomp$inline_2502
+      (rendererID = hook$jscomp$inline_3104.inject(
+        internals$jscomp$inline_2501
       )),
-        (injectedHook = hook$jscomp$inline_3105);
+        (injectedHook = hook$jscomp$inline_3104);
     } catch (err) {}
 }
 function getCrossOriginStringAs(as, input) {
@@ -22001,7 +22001,7 @@ exports.useFormState = function (action, initialState, permalink) {
 exports.useFormStatus = function () {
   return ReactSharedInternals.H.useHostTransitionStatus();
 };
-exports.version = "19.3.0-native-fb-735150f8-20261215";
+exports.version = "19.3.0-native-fb-adf789de-20261216";
 "undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ &&
   "function" ===
     typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop &&

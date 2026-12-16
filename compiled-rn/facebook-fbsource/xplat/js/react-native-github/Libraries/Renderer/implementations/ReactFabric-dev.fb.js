@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<3afdc9b015984ec0ff00c41089e798f7>>
+ * @generated SignedSource<<45c0fa03aaabb16173d57696257bd6df>>
  */
 
 "use strict";
@@ -20076,10 +20076,10 @@ __DEV__ &&
     (function () {
       var internals = {
         bundleType: 1,
-        version: "19.3.0-native-fb-735150f8-20261215",
+        version: "19.3.0-native-fb-adf789de-20261216",
         rendererPackageName: "react-native-renderer",
         currentDispatcherRef: ReactSharedInternals,
-        reconcilerVersion: "19.3.0-native-fb-735150f8-20261215"
+        reconcilerVersion: "19.3.0-native-fb-adf789de-20261216"
       };
       null !== extraDevToolsConfig &&
         (internals.rendererConfig = extraDevToolsConfig);
@@ -20265,12 +20265,16 @@ __DEV__ &&
       if (!concurrentRoot) throw Error("render: Unsupported Legacy Mode API.");
       concurrentRoot = roots.get(containerTag);
       if (!concurrentRoot) {
-        concurrentRoot = nativeOnUncaughtError;
-        var onCaughtError = nativeOnCaughtError,
+        concurrentRoot = "";
+        var onUncaughtError = nativeOnUncaughtError,
+          onCaughtError = nativeOnCaughtError,
           onRecoverableError = defaultOnRecoverableError;
         options &&
+          void 0 !== options.identifierPrefix &&
+          (concurrentRoot = options.identifierPrefix);
+        options &&
           void 0 !== options.onUncaughtError &&
-          (concurrentRoot = options.onUncaughtError);
+          (onUncaughtError = options.onUncaughtError);
         options &&
           void 0 !== options.onCaughtError &&
           (onCaughtError = options.onCaughtError);
@@ -20290,27 +20294,27 @@ __DEV__ &&
         concurrentRoot = new FiberRootNode(
           rootInstance,
           !1,
-          "",
           concurrentRoot,
+          onUncaughtError,
           onCaughtError,
           onRecoverableError,
           options,
           null
         );
         concurrentRoot.hydrationCallbacks = null;
-        onCaughtError = createFiber(3, null, null, 3);
-        concurrentRoot.current = onCaughtError;
-        onCaughtError.stateNode = concurrentRoot;
-        onRecoverableError = createCache();
-        retainCache(onRecoverableError);
-        concurrentRoot.pooledCache = onRecoverableError;
-        retainCache(onRecoverableError);
-        onCaughtError.memoizedState = {
+        onUncaughtError = createFiber(3, null, null, 3);
+        concurrentRoot.current = onUncaughtError;
+        onUncaughtError.stateNode = concurrentRoot;
+        onCaughtError = createCache();
+        retainCache(onCaughtError);
+        concurrentRoot.pooledCache = onCaughtError;
+        retainCache(onCaughtError);
+        onUncaughtError.memoizedState = {
           element: null,
           isDehydrated: !1,
-          cache: onRecoverableError
+          cache: onCaughtError
         };
-        initializeUpdateQueue(onCaughtError);
+        initializeUpdateQueue(onUncaughtError);
         void 0 === isomorphicDefaultTransitionIndicator
           ? (isomorphicDefaultTransitionIndicator = options)
           : isomorphicDefaultTransitionIndicator !== options &&

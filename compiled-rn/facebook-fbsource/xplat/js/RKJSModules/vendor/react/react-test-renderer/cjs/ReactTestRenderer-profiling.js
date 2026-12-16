@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<2023ba91326cd3b7c986f2876e0753f4>>
+ * @generated SignedSource<<67d46824136f6a1d0a3da161a2c650b8>>
  */
 
 "use strict";
@@ -11794,12 +11794,12 @@ function wrapFiber(fiber) {
     fiberToWrapper.set(fiber, wrapper));
   return wrapper;
 }
-var internals$jscomp$inline_1321 = {
+var internals$jscomp$inline_1320 = {
   bundleType: 0,
-  version: "19.3.0-native-fb-735150f8-20261215",
+  version: "19.3.0-native-fb-adf789de-20261216",
   rendererPackageName: "react-test-renderer",
   currentDispatcherRef: ReactSharedInternals,
-  reconcilerVersion: "19.3.0-native-fb-735150f8-20261215",
+  reconcilerVersion: "19.3.0-native-fb-adf789de-20261216",
   getLaneLabelMap: function () {
     for (
       var map = new Map(), lane = 1, index$152 = 0;
@@ -11817,16 +11817,16 @@ var internals$jscomp$inline_1321 = {
   }
 };
 if ("undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) {
-  var hook$jscomp$inline_1639 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+  var hook$jscomp$inline_1638 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
   if (
-    !hook$jscomp$inline_1639.isDisabled &&
-    hook$jscomp$inline_1639.supportsFiber
+    !hook$jscomp$inline_1638.isDisabled &&
+    hook$jscomp$inline_1638.supportsFiber
   )
     try {
-      (rendererID = hook$jscomp$inline_1639.inject(
-        internals$jscomp$inline_1321
+      (rendererID = hook$jscomp$inline_1638.inject(
+        internals$jscomp$inline_1320
       )),
-        (injectedHook = hook$jscomp$inline_1639);
+        (injectedHook = hook$jscomp$inline_1638);
     } catch (err) {}
 }
 exports._Scheduler = Scheduler;
@@ -11942,4 +11942,4 @@ exports.create = function (element, options) {
 exports.unstable_batchedUpdates = function (fn, a) {
   return fn(a);
 };
-exports.version = "19.3.0-native-fb-735150f8-20261215";
+exports.version = "19.3.0-native-fb-adf789de-20261216";

@@ -7,13 +7,13 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<c768e2908b8f8154bcbddcdf68425870>>
+ * @generated SignedSource<<e261e85b033b199f0ca20f24d97ba92d>>
  */
 
 "use strict";
 __DEV__ &&
   (function () {
-    function JSCompiler_object_inline_createNodeMock_1207() {
+    function JSCompiler_object_inline_createNodeMock_1200() {
       return null;
     }
     function findHook(fiber, id) {
@@ -17080,10 +17080,10 @@ __DEV__ &&
     (function () {
       var internals = {
         bundleType: 1,
-        version: "19.3.0-native-fb-735150f8-20261215",
+        version: "19.3.0-native-fb-adf789de-20261216",
         rendererPackageName: "react-test-renderer",
         currentDispatcherRef: ReactSharedInternals,
-        reconcilerVersion: "19.3.0-native-fb-735150f8-20261215"
+        reconcilerVersion: "19.3.0-native-fb-adf789de-20261216"
       };
       internals.overrideHookState = overrideHookState;
       internals.overrideHookStateDeletePath = overrideHookStateDeletePath;
@@ -17106,7 +17106,7 @@ __DEV__ &&
     exports._Scheduler = Scheduler;
     exports.act = act;
     exports.create = function (element, options) {
-      var createNodeMock = JSCompiler_object_inline_createNodeMock_1207,
+      var createNodeMock = JSCompiler_object_inline_createNodeMock_1200,
         isConcurrentOnly = !0 !== global.IS_REACT_NATIVE_TEST_ENVIRONMENT,
         isConcurrent = isConcurrentOnly,
         isStrictMode = !1;
@@ -17221,5 +17221,5 @@ __DEV__ &&
     exports.unstable_batchedUpdates = function (fn, a) {
       return fn(a);
     };
-    exports.version = "19.3.0-native-fb-735150f8-20261215";
+    exports.version = "19.3.0-native-fb-adf789de-20261216";
   })();

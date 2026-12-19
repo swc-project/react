@@ -5321,6 +5321,8 @@ __DEV__ &&
       validatePropertiesInDevelopment(type, props);
       switch (type) {
         case "dialog":
+          listenToNonDelegatedEvent("beforetoggle", didHydrate);
+          listenToNonDelegatedEvent("toggle", didHydrate);
           listenToNonDelegatedEvent("cancel", didHydrate);
           listenToNonDelegatedEvent("close", didHydrate);
           break;
@@ -5459,16 +5461,15 @@ __DEV__ &&
         nextHydratableInstance =
           getNextHydratableInstanceAfterHydrationBoundary(fiber);
       } else
-        27 === tag
-          ? ((tag = nextHydratableInstance),
-            isSingletonScope(fiber.type)
-              ? ((fiber = previousHydratableOnEnteringScopedSingleton),
-                (previousHydratableOnEnteringScopedSingleton = null),
-                (nextHydratableInstance = fiber))
-              : (nextHydratableInstance = tag))
-          : (nextHydratableInstance = hydrationParentFiber
+        nextHydratableInstance =
+          27 === tag
+            ? getNextHydratableSiblingAfterSingleton(
+                fiber.type,
+                nextHydratableInstance
+              )
+            : hydrationParentFiber
               ? getNextHydratable(fiber.stateNode.nextSibling)
-              : null);
+              : null;
       return !0;
     }
     function resetHydrationState() {
@@ -8148,9 +8149,25 @@ __DEV__ &&
       if (null !== lastRenderPhaseUpdate) {
         queue.pending = null;
         var update = (lastRenderPhaseUpdate = lastRenderPhaseUpdate.next);
-        do
-          (newState = reducer(newState, update.action)), (update = update.next);
-        while (update !== lastRenderPhaseUpdate);
+        do {
+          var action = update.action;
+          newState = reducer(newState, action);
+          var baseQueueLast = hook.baseQueue;
+          null !== baseQueueLast &&
+            ((action = {
+              lane: 0,
+              revertLane: 0,
+              gesture: null,
+              action: action,
+              hasEagerState: update.hasEagerState,
+              eagerState: update.eagerState,
+              next: null
+            }),
+            (action.next = baseQueueLast.next),
+            (baseQueueLast.next = action),
+            (hook.baseQueue = action));
+          update = update.next;
+        } while (update !== lastRenderPhaseUpdate);
         objectIs(newState, hook.memoizedState) || (didReceiveUpdate = !0);
         hook.memoizedState = newState;
         null === hook.baseQueue && (hook.baseState = newState);
@@ -14905,35 +14922,36 @@ __DEV__ &&
       }
     }
     function commitEnterViewTransitions(placement, gesture) {
-      if (30 === placement.tag) {
-        var state = placement.stateNode,
-          props = placement.memoizedProps,
-          name = getViewTransitionName(props, state),
-          className = getViewTransitionClassName(
-            props.default,
-            state.paired ? props.share : props.enter
-          );
-        "none" !== className
-          ? applyViewTransitionToHostInstances(
-              placement,
-              name,
-              className,
-              null,
-              !1
-            )
-            ? (commitAppearingPairViewTransitions(placement),
-              state.paired ||
-                (gesture ||
-                  scheduleViewTransitionEvent(placement, props.onEnter),
-                enableViewTransitionParentEnterExit &&
-                  commitParentEnterViewTransitions(placement, gesture)))
-            : restoreViewTransitionOnHostInstances(placement.child, !1)
-          : commitAppearingPairViewTransitions(placement);
-      } else if (0 !== (placement.subtreeFlags & 33554432))
-        for (placement = placement.child; null !== placement; )
-          commitEnterViewTransitions(placement, gesture),
-            (placement = placement.sibling);
-      else commitAppearingPairViewTransitions(placement);
+      if (22 !== placement.tag || null === placement.memoizedState)
+        if (30 === placement.tag) {
+          var state = placement.stateNode,
+            props = placement.memoizedProps,
+            name = getViewTransitionName(props, state),
+            className = getViewTransitionClassName(
+              props.default,
+              state.paired ? props.share : props.enter
+            );
+          "none" !== className
+            ? applyViewTransitionToHostInstances(
+                placement,
+                name,
+                className,
+                null,
+                !1
+              )
+              ? (commitAppearingPairViewTransitions(placement),
+                state.paired ||
+                  (gesture ||
+                    scheduleViewTransitionEvent(placement, props.onEnter),
+                  enableViewTransitionParentEnterExit &&
+                    commitParentEnterViewTransitions(placement, gesture)))
+              : restoreViewTransitionOnHostInstances(placement.child, !1)
+            : commitAppearingPairViewTransitions(placement);
+        } else if (0 !== (placement.subtreeFlags & 33554432))
+          for (placement = placement.child; null !== placement; )
+            commitEnterViewTransitions(placement, gesture),
+              (placement = placement.sibling);
+        else commitAppearingPairViewTransitions(placement);
     }
     function commitDeletedPairViewTransitions(deletion) {
       if (
@@ -14982,43 +15000,44 @@ __DEV__ &&
       }
     }
     function commitExitViewTransitions(deletion) {
-      if (30 === deletion.tag) {
-        var props = deletion.memoizedProps,
-          name = getViewTransitionName(props, deletion.stateNode),
-          pair =
-            null !== appearingViewTransitions
-              ? appearingViewTransitions.get(name)
-              : void 0,
-          className = getViewTransitionClassName(
-            props.default,
-            void 0 !== pair ? props.share : props.exit
-          );
-        "none" !== className &&
-          (applyViewTransitionToHostInstances(
-            deletion,
-            name,
-            className,
-            null,
-            !1
-          )
-            ? void 0 !== pair
-              ? ((className = deletion.stateNode),
-                (pair.paired = className),
-                (className.paired = pair),
-                appearingViewTransitions.delete(name),
-                scheduleViewTransitionEvent(deletion, props.onShare))
-              : (scheduleViewTransitionEvent(deletion, props.onExit),
-                enableViewTransitionParentEnterExit &&
-                  commitParentExitViewTransitions(deletion, !1))
-            : restoreViewTransitionOnHostInstances(deletion.child, !1));
-        null !== appearingViewTransitions &&
-          commitDeletedPairViewTransitions(deletion);
-      } else if (0 !== (deletion.subtreeFlags & 33554432))
-        for (deletion = deletion.child; null !== deletion; )
-          commitExitViewTransitions(deletion), (deletion = deletion.sibling);
-      else
-        null !== appearingViewTransitions &&
-          commitDeletedPairViewTransitions(deletion);
+      if (22 !== deletion.tag || null === deletion.memoizedState)
+        if (30 === deletion.tag) {
+          var props = deletion.memoizedProps,
+            name = getViewTransitionName(props, deletion.stateNode),
+            pair =
+              null !== appearingViewTransitions
+                ? appearingViewTransitions.get(name)
+                : void 0,
+            className = getViewTransitionClassName(
+              props.default,
+              void 0 !== pair ? props.share : props.exit
+            );
+          "none" !== className &&
+            (applyViewTransitionToHostInstances(
+              deletion,
+              name,
+              className,
+              null,
+              !1
+            )
+              ? void 0 !== pair
+                ? ((className = deletion.stateNode),
+                  (pair.paired = className),
+                  (className.paired = pair),
+                  appearingViewTransitions.delete(name),
+                  scheduleViewTransitionEvent(deletion, props.onShare))
+                : (scheduleViewTransitionEvent(deletion, props.onExit),
+                  enableViewTransitionParentEnterExit &&
+                    commitParentExitViewTransitions(deletion, !1))
+              : restoreViewTransitionOnHostInstances(deletion.child, !1));
+          null !== appearingViewTransitions &&
+            commitDeletedPairViewTransitions(deletion);
+        } else if (0 !== (deletion.subtreeFlags & 33554432))
+          for (deletion = deletion.child; null !== deletion; )
+            commitExitViewTransitions(deletion), (deletion = deletion.sibling);
+        else
+          null !== appearingViewTransitions &&
+            commitDeletedPairViewTransitions(deletion);
     }
     function commitNestedViewTransitions(changedParent) {
       for (changedParent = changedParent.child; null !== changedParent; ) {
@@ -15057,16 +15076,17 @@ __DEV__ &&
         }
     }
     function restoreEnterOrExitViewTransitions(fiber) {
-      if (30 === fiber.tag)
-        (fiber.stateNode.paired = null),
-          restoreViewTransitionOnHostInstances(fiber.child, !1),
-          enableViewTransitionParentEnterExit &&
-            restoreParentEnterOrExitViewTransitions(fiber),
-          restorePairedViewTransitions(fiber);
-      else if (0 !== (fiber.subtreeFlags & 33554432))
-        for (fiber = fiber.child; null !== fiber; )
-          restoreEnterOrExitViewTransitions(fiber), (fiber = fiber.sibling);
-      else restorePairedViewTransitions(fiber);
+      if (22 !== fiber.tag || null === fiber.memoizedState)
+        if (30 === fiber.tag)
+          (fiber.stateNode.paired = null),
+            restoreViewTransitionOnHostInstances(fiber.child, !1),
+            enableViewTransitionParentEnterExit &&
+              restoreParentEnterOrExitViewTransitions(fiber),
+            restorePairedViewTransitions(fiber);
+        else if (0 !== (fiber.subtreeFlags & 33554432))
+          for (fiber = fiber.child; null !== fiber; )
+            restoreEnterOrExitViewTransitions(fiber), (fiber = fiber.sibling);
+        else restorePairedViewTransitions(fiber);
     }
     function restoreUpdateViewTransition(current, finishedWork) {
       restoreViewTransitionOnHostInstances(current.child, !0);
@@ -15248,134 +15268,60 @@ __DEV__ &&
             : !1;
     }
     function commitBeforeMutationEffects(root, firstChild, committedLanes) {
-      root = root.containerInfo;
-      eventsEnabled = _enabled;
-      root = getActiveElementDeep(root);
-      if (hasSelectionCapabilities(root)) {
-        if ("selectionStart" in root)
-          var JSCompiler_temp = {
-            start: root.selectionStart,
-            end: root.selectionEnd
-          };
-        else
-          a: {
-            JSCompiler_temp =
-              ((JSCompiler_temp = root.ownerDocument) &&
-                JSCompiler_temp.defaultView) ||
-              window;
-            var selection =
-              JSCompiler_temp.getSelection && JSCompiler_temp.getSelection();
-            if (selection && 0 !== selection.rangeCount) {
-              JSCompiler_temp = selection.anchorNode;
-              var anchorOffset = selection.anchorOffset,
-                focusNode = selection.focusNode;
-              selection = selection.focusOffset;
-              try {
-                JSCompiler_temp.nodeType, focusNode.nodeType;
-              } catch (e$9) {
-                JSCompiler_temp = null;
-                break a;
-              }
-              var length = 0,
-                start = -1,
-                end = -1,
-                indexWithinAnchor = 0,
-                indexWithinFocus = 0,
-                node = root,
-                parentNode = null;
-              b: for (;;) {
-                for (var next; ; ) {
-                  node !== JSCompiler_temp ||
-                    (0 !== anchorOffset && 3 !== node.nodeType) ||
-                    (start = length + anchorOffset);
-                  node !== focusNode ||
-                    (0 !== selection && 3 !== node.nodeType) ||
-                    (end = length + selection);
-                  3 === node.nodeType && (length += node.nodeValue.length);
-                  if (null === (next = node.firstChild)) break;
-                  parentNode = node;
-                  node = next;
-                }
-                for (;;) {
-                  if (node === root) break b;
-                  parentNode === JSCompiler_temp &&
-                    ++indexWithinAnchor === anchorOffset &&
-                    (start = length);
-                  parentNode === focusNode &&
-                    ++indexWithinFocus === selection &&
-                    (end = length);
-                  if (null !== (next = node.nextSibling)) break;
-                  node = parentNode;
-                  parentNode = node.parentNode;
-                }
-                node = next;
-              }
-              JSCompiler_temp =
-                -1 === start || -1 === end ? null : { start: start, end: end };
-            } else JSCompiler_temp = null;
-          }
-        JSCompiler_temp = JSCompiler_temp || { start: 0, end: 0 };
-      } else JSCompiler_temp = null;
-      selectionInformation = {
-        focusedElem: root,
-        selectionRange: JSCompiler_temp
-      };
-      root = null;
-      JSCompiler_temp = selectionInformation.focusedElem;
-      null !== JSCompiler_temp &&
-        (root = getClosestInstanceFromNode(JSCompiler_temp));
-      _enabled = !1;
-      focusedInstanceHandle = root;
+      focusedInstanceHandle = prepareForCommit(root.containerInfo);
       shouldFireAfterActiveInstanceBlur = !1;
-      committedLanes =
+      root =
         enableViewTransition && (committedLanes & 335544064) === committedLanes;
       nextEffect = firstChild;
-      for (firstChild = committedLanes ? 9270 : 9236; null !== nextEffect; ) {
-        root = nextEffect;
-        JSCompiler_temp = root.deletions;
-        if (null !== JSCompiler_temp)
+      for (firstChild = root ? 9270 : 9236; null !== nextEffect; ) {
+        committedLanes = nextEffect;
+        var deletions = committedLanes.deletions;
+        if (null !== deletions)
           for (
-            anchorOffset = 0;
-            anchorOffset < JSCompiler_temp.length;
-            anchorOffset++
-          )
-            (focusNode = JSCompiler_temp[anchorOffset]),
-              (selection = committedLanes),
-              doesFiberContain(focusNode, focusedInstanceHandle) &&
-                ((shouldFireAfterActiveInstanceBlur = !0),
-                beforeActiveInstanceBlur(focusNode)),
-              selection && commitExitViewTransitions(focusNode);
+            var wasHidden =
+                22 === committedLanes.tag &&
+                null !== committedLanes.alternate &&
+                null !== committedLanes.alternate.memoizedState,
+              i = 0;
+            i < deletions.length;
+            i++
+          ) {
+            var deletion = deletions[i],
+              isViewTransitionEligible = root && !wasHidden;
+            doesFiberContain(deletion, focusedInstanceHandle) &&
+              ((shouldFireAfterActiveInstanceBlur = !0),
+              beforeActiveInstanceBlur(deletion));
+            isViewTransitionEligible && commitExitViewTransitions(deletion);
+          }
         if (
           enableViewTransition &&
-          null === root.alternate &&
-          0 !== (root.flags & 2)
+          null === committedLanes.alternate &&
+          0 !== (committedLanes.flags & 2)
         )
-          committedLanes && trackEnterViewTransitions(root),
-            commitBeforeMutationEffects_complete(committedLanes);
+          root && trackEnterViewTransitions(committedLanes),
+            commitBeforeMutationEffects_complete(root);
         else {
-          if (enableViewTransition && 22 === root.tag)
+          if (enableViewTransition && 22 === committedLanes.tag)
             if (
-              ((JSCompiler_temp = root.alternate), null !== root.memoizedState)
+              ((deletions = committedLanes.alternate),
+              null !== committedLanes.memoizedState)
             ) {
-              null !== JSCompiler_temp &&
-                null === JSCompiler_temp.memoizedState &&
-                committedLanes &&
-                commitExitViewTransitions(JSCompiler_temp);
-              commitBeforeMutationEffects_complete(committedLanes);
+              null !== deletions &&
+                null === deletions.memoizedState &&
+                root &&
+                commitExitViewTransitions(deletions);
+              commitBeforeMutationEffects_complete(root);
               continue;
-            } else if (
-              null !== JSCompiler_temp &&
-              null !== JSCompiler_temp.memoizedState
-            ) {
-              committedLanes && trackEnterViewTransitions(root);
-              commitBeforeMutationEffects_complete(committedLanes);
+            } else if (null !== deletions && null !== deletions.memoizedState) {
+              root && trackEnterViewTransitions(committedLanes);
+              commitBeforeMutationEffects_complete(root);
               continue;
             }
-          JSCompiler_temp = root.child;
-          0 !== (root.subtreeFlags & firstChild) && null !== JSCompiler_temp
-            ? ((JSCompiler_temp.return = root), (nextEffect = JSCompiler_temp))
-            : (committedLanes && commitNestedViewTransitions(root),
-              commitBeforeMutationEffects_complete(committedLanes));
+          deletions = committedLanes.child;
+          0 !== (committedLanes.subtreeFlags & firstChild) && null !== deletions
+            ? ((deletions.return = committedLanes), (nextEffect = deletions))
+            : (root && commitNestedViewTransitions(committedLanes),
+              commitBeforeMutationEffects_complete(root));
         }
       }
       appearingViewTransitions = focusedInstanceHandle = null;
@@ -15964,6 +15910,7 @@ __DEV__ &&
                   fiber.stateNode,
                   fiber.memoizedProps
                 );
+            trackHostMutation();
           } catch (error) {
             captureCommitPhaseError(fiber, fiber.return, error);
           }
@@ -15999,6 +15946,7 @@ __DEV__ &&
                   unhideDehydratedBoundary,
                   fiber.stateNode
                 );
+            trackHostMutation();
           } catch (error) {
             captureCommitPhaseError(fiber, fiber.return, error);
           }
@@ -16008,6 +15956,32 @@ __DEV__ &&
           null === fiber.memoizedState &&
             hideOrUnhideAllChildren(fiber, isHidden);
           break;
+        case 30:
+          if (enableViewTransition) {
+            instance = pushMutationContext();
+            instance$jscomp$0 = inUpdateViewTransition;
+            instance$jscomp$1 = fiber.memoizedProps;
+            inUpdateViewTransition =
+              "none" !==
+              getViewTransitionClassName(
+                instance$jscomp$1.default,
+                instance$jscomp$1.update
+              );
+            hideOrUnhideAllChildren(fiber, isHidden);
+            inUpdateViewTransition = instance$jscomp$0;
+            popMutationContext(instance);
+            break;
+          }
+          hideOrUnhideAllChildren(fiber, isHidden);
+          break;
+        case 4:
+          instance = pushMutationContext();
+          hideOrUnhideAllChildren(fiber, isHidden);
+          viewTransitionMutationContext &&
+            inUpdateViewTransition &&
+            (rootViewTransitionAffected = !0);
+          popMutationContext(instance);
+          break;
         default:
           hideOrUnhideAllChildren(fiber, isHidden);
       }
@@ -16015,20 +15989,31 @@ __DEV__ &&
     function hideOrUnhideNearestPortals(parentFiber, isHidden$jscomp$0) {
       if (parentFiber.subtreeFlags & 67108864)
         for (parentFiber = parentFiber.child; null !== parentFiber; ) {
-          a: {
-            var fiber = parentFiber,
-              isHidden = isHidden$jscomp$0;
-            switch (fiber.tag) {
-              case 4:
-                hideOrUnhideAllChildrenOnFiber(fiber, isHidden);
-                break a;
-              case 22:
-                null === fiber.memoizedState &&
-                  hideOrUnhideNearestPortals(fiber, isHidden);
-                break a;
-              default:
+          var fiber = parentFiber,
+            isHidden = isHidden$jscomp$0;
+          switch (fiber.tag) {
+            case 4:
+              hideOrUnhideAllChildrenOnFiber(fiber, isHidden);
+              break;
+            case 22:
+              null === fiber.memoizedState &&
                 hideOrUnhideNearestPortals(fiber, isHidden);
-            }
+              break;
+            case 30:
+              if (enableViewTransition) {
+                var prevUpdate = inUpdateViewTransition,
+                  props = fiber.memoizedProps;
+                inUpdateViewTransition =
+                  "none" !==
+                  getViewTransitionClassName(props.default, props.update);
+                hideOrUnhideNearestPortals(fiber, isHidden);
+                inUpdateViewTransition = prevUpdate;
+                break;
+              }
+              hideOrUnhideNearestPortals(fiber, isHidden);
+              break;
+            default:
+              hideOrUnhideNearestPortals(fiber, isHidden);
           }
           parentFiber = parentFiber.sibling;
         }
@@ -20540,15 +20525,21 @@ __DEV__ &&
             workInProgressRootRenderLanes
           );
           break;
+        case 27:
         case 5:
           resetHooksOnUnwind(unitOfWork);
           var fiber = unitOfWork;
           fiber === hydrationParentFiber &&
             (isHydrating
               ? (popToNextHostParent(fiber),
-                5 === fiber.tag &&
-                  null != fiber.stateNode &&
-                  (nextHydratableInstance = fiber.stateNode))
+                5 === fiber.tag && null != fiber.stateNode
+                  ? (nextHydratableInstance = fiber.stateNode)
+                  : 27 === fiber.tag &&
+                    (nextHydratableInstance =
+                      getNextHydratableSiblingAfterSingleton(
+                        fiber.type,
+                        nextHydratableInstance
+                      )))
               : (popToNextHostParent(fiber), (isHydrating = !0)));
         default:
           unwindInterruptedWork(current, unitOfWork),
@@ -20875,40 +20866,46 @@ __DEV__ &&
           workInProgressUpdateTask
         );
       shouldStartViewTransition = !1;
-      suspendedCommitReason = 0 !== (finishedWork.flags & 13878);
-      if (0 !== (finishedWork.subtreeFlags & 13878) || suspendedCommitReason) {
-        suspendedCommitReason = ReactSharedInternals.T;
+      suspendedCommitReason = 0 !== (finishedWork.subtreeFlags & 13878);
+      completedRenderEndTime = 0 !== (finishedWork.flags & 13878);
+      if (suspendedCommitReason || completedRenderEndTime) {
+        entangledLanes = ReactSharedInternals.T;
         ReactSharedInternals.T = null;
-        completedRenderEndTime = Internals.p;
+        spawnedLane = Internals.p;
         Internals.p = DiscreteEventPriority;
-        entangledLanes = executionContext;
+        updatedLanes = executionContext;
         executionContext |= CommitContext;
         try {
           commitBeforeMutationEffects(root, finishedWork, lanes);
         } finally {
-          (executionContext = entangledLanes),
-            (Internals.p = completedRenderEndTime),
-            (ReactSharedInternals.T = suspendedCommitReason);
+          (executionContext = updatedLanes),
+            (Internals.p = spawnedLane),
+            (ReactSharedInternals.T = entangledLanes);
         }
       }
       pendingEffectsStatus = PENDING_MUTATION_PHASE;
-      enableViewTransition && shouldStartViewTransition
-        ? ((animatingLanes |= lanes),
-          (animatingTask = null),
-          (pendingViewTransition = startViewTransition(
-            suspendedState,
-            root.containerInfo,
-            pendingTransitionTypes,
-            flushMutationEffects,
-            flushLayoutEffects,
-            flushAfterMutationEffects,
-            flushSpawnedWork,
-            flushPassiveEffects,
-            reportViewTransitionError,
-            suspendedViewTransition,
-            finishedViewTransition.bind(null, lanes)
-          )))
-        : (flushMutationEffects(), flushLayoutEffects(), flushSpawnedWork());
+      if (enableViewTransition && shouldStartViewTransition) {
+        if (suspendedCommitReason || completedRenderEndTime)
+          restoreSelection(selectionInformation, root.containerInfo),
+            (_enabled = !!eventsEnabled),
+            (selectionInformation = eventsEnabled = null),
+            (pendingEffectsHostReleased = !0);
+        animatingLanes |= lanes;
+        animatingTask = null;
+        pendingViewTransition = startViewTransition(
+          suspendedState,
+          root.containerInfo,
+          pendingTransitionTypes,
+          flushMutationEffects,
+          flushLayoutEffects,
+          flushAfterMutationEffects,
+          flushSpawnedWork,
+          flushPassiveEffects,
+          reportViewTransitionError,
+          suspendedViewTransition,
+          finishedViewTransition.bind(null, lanes)
+        );
+      } else flushMutationEffects(), flushLayoutEffects(), flushSpawnedWork();
     }
     function reportViewTransitionError(error) {
       if (pendingEffectsStatus !== NO_PENDING_EFFECTS) {
@@ -20968,7 +20965,9 @@ __DEV__ &&
         var root = pendingEffectsRoot,
           finishedWork = pendingFinishedWork,
           lanes = pendingEffectsLanes,
-          rootMutationHasEffect = 0 !== (finishedWork.flags & 13878);
+          hostReleased = pendingEffectsHostReleased;
+        pendingEffectsHostReleased = !1;
+        var rootMutationHasEffect = 0 !== (finishedWork.flags & 13878);
         if (
           0 !== (finishedWork.subtreeFlags & 13878) ||
           rootMutationHasEffect
@@ -20980,6 +20979,7 @@ __DEV__ &&
           var prevExecutionContext = executionContext;
           executionContext |= CommitContext;
           try {
+            hostReleased && prepareForCommit(root.containerInfo);
             inProgressLanes = lanes;
             inProgressRoot = root;
             inUpdateViewTransition = rootViewTransitionAffected = !1;
@@ -20994,104 +20994,7 @@ __DEV__ &&
               document.dispatchEvent(event);
               _enabled = !1;
             }
-            lanes = selectionInformation;
-            var curFocusedElem = getActiveElementDeep(root.containerInfo),
-              priorFocusedElem = lanes.focusedElem,
-              priorSelectionRange = lanes.selectionRange;
-            if (
-              curFocusedElem !== priorFocusedElem &&
-              priorFocusedElem &&
-              priorFocusedElem.ownerDocument &&
-              containsNode(
-                priorFocusedElem.ownerDocument.documentElement,
-                priorFocusedElem
-              )
-            ) {
-              if (
-                null !== priorSelectionRange &&
-                hasSelectionCapabilities(priorFocusedElem)
-              ) {
-                var start = priorSelectionRange.start,
-                  end = priorSelectionRange.end;
-                void 0 === end && (end = start);
-                if ("selectionStart" in priorFocusedElem)
-                  (priorFocusedElem.selectionStart = start),
-                    (priorFocusedElem.selectionEnd = Math.min(
-                      end,
-                      priorFocusedElem.value.length
-                    ));
-                else {
-                  var doc = priorFocusedElem.ownerDocument || document,
-                    win = (doc && doc.defaultView) || window;
-                  if (win.getSelection) {
-                    var selection = win.getSelection(),
-                      length = priorFocusedElem.textContent.length,
-                      start$jscomp$0 = Math.min(
-                        priorSelectionRange.start,
-                        length
-                      ),
-                      end$jscomp$0 =
-                        void 0 === priorSelectionRange.end
-                          ? start$jscomp$0
-                          : Math.min(priorSelectionRange.end, length);
-                    !selection.extend &&
-                      start$jscomp$0 > end$jscomp$0 &&
-                      ((curFocusedElem = end$jscomp$0),
-                      (end$jscomp$0 = start$jscomp$0),
-                      (start$jscomp$0 = curFocusedElem));
-                    var startMarker = getNodeForCharacterOffset(
-                        priorFocusedElem,
-                        start$jscomp$0
-                      ),
-                      endMarker = getNodeForCharacterOffset(
-                        priorFocusedElem,
-                        end$jscomp$0
-                      );
-                    if (
-                      startMarker &&
-                      endMarker &&
-                      (1 !== selection.rangeCount ||
-                        selection.anchorNode !== startMarker.node ||
-                        selection.anchorOffset !== startMarker.offset ||
-                        selection.focusNode !== endMarker.node ||
-                        selection.focusOffset !== endMarker.offset)
-                    ) {
-                      var range = doc.createRange();
-                      range.setStart(startMarker.node, startMarker.offset);
-                      selection.removeAllRanges();
-                      start$jscomp$0 > end$jscomp$0
-                        ? (selection.addRange(range),
-                          selection.extend(endMarker.node, endMarker.offset))
-                        : (range.setEnd(endMarker.node, endMarker.offset),
-                          selection.addRange(range));
-                    }
-                  }
-                }
-              }
-              doc = [];
-              for (
-                selection = priorFocusedElem;
-                (selection = selection.parentNode);
-
-              )
-                1 === selection.nodeType &&
-                  doc.push({
-                    element: selection,
-                    left: selection.scrollLeft,
-                    top: selection.scrollTop
-                  });
-              "function" === typeof priorFocusedElem.focus &&
-                priorFocusedElem.focus();
-              for (
-                priorFocusedElem = 0;
-                priorFocusedElem < doc.length;
-                priorFocusedElem++
-              ) {
-                var info = doc[priorFocusedElem];
-                info.element.scrollLeft = info.left;
-                info.element.scrollTop = info.top;
-              }
-            }
+            restoreSelection(selectionInformation, root.containerInfo);
             _enabled = !!eventsEnabled;
             selectionInformation = eventsEnabled = null;
           } finally {
@@ -23076,6 +22979,100 @@ __DEV__ &&
           "textarea" === nodeName ||
           "true" === elem.contentEditable)
       );
+    }
+    function restoreSelection(priorSelectionInformation, containerInfo) {
+      var curFocusedElem = getActiveElementDeep(containerInfo);
+      containerInfo = priorSelectionInformation.focusedElem;
+      var priorSelectionRange = priorSelectionInformation.selectionRange;
+      if (
+        curFocusedElem !== containerInfo &&
+        containerInfo &&
+        containerInfo.ownerDocument &&
+        containsNode(containerInfo.ownerDocument.documentElement, containerInfo)
+      ) {
+        if (
+          null !== priorSelectionRange &&
+          hasSelectionCapabilities(containerInfo)
+        )
+          if (
+            ((priorSelectionInformation = priorSelectionRange.start),
+            (curFocusedElem = priorSelectionRange.end),
+            void 0 === curFocusedElem &&
+              (curFocusedElem = priorSelectionInformation),
+            "selectionStart" in containerInfo)
+          )
+            (containerInfo.selectionStart = priorSelectionInformation),
+              (containerInfo.selectionEnd = Math.min(
+                curFocusedElem,
+                containerInfo.value.length
+              ));
+          else if (
+            ((curFocusedElem =
+              ((priorSelectionInformation =
+                containerInfo.ownerDocument || document) &&
+                priorSelectionInformation.defaultView) ||
+              window),
+            curFocusedElem.getSelection)
+          ) {
+            curFocusedElem = curFocusedElem.getSelection();
+            var length = containerInfo.textContent.length,
+              start = Math.min(priorSelectionRange.start, length);
+            priorSelectionRange =
+              void 0 === priorSelectionRange.end
+                ? start
+                : Math.min(priorSelectionRange.end, length);
+            !curFocusedElem.extend &&
+              start > priorSelectionRange &&
+              ((length = priorSelectionRange),
+              (priorSelectionRange = start),
+              (start = length));
+            length = getNodeForCharacterOffset(containerInfo, start);
+            var endMarker = getNodeForCharacterOffset(
+              containerInfo,
+              priorSelectionRange
+            );
+            length &&
+              endMarker &&
+              (1 !== curFocusedElem.rangeCount ||
+                curFocusedElem.anchorNode !== length.node ||
+                curFocusedElem.anchorOffset !== length.offset ||
+                curFocusedElem.focusNode !== endMarker.node ||
+                curFocusedElem.focusOffset !== endMarker.offset) &&
+              ((priorSelectionInformation =
+                priorSelectionInformation.createRange()),
+              priorSelectionInformation.setStart(length.node, length.offset),
+              curFocusedElem.removeAllRanges(),
+              start > priorSelectionRange
+                ? (curFocusedElem.addRange(priorSelectionInformation),
+                  curFocusedElem.extend(endMarker.node, endMarker.offset))
+                : (priorSelectionInformation.setEnd(
+                    endMarker.node,
+                    endMarker.offset
+                  ),
+                  curFocusedElem.addRange(priorSelectionInformation)));
+          }
+        priorSelectionInformation = [];
+        for (
+          curFocusedElem = containerInfo;
+          (curFocusedElem = curFocusedElem.parentNode);
+
+        )
+          1 === curFocusedElem.nodeType &&
+            priorSelectionInformation.push({
+              element: curFocusedElem,
+              left: curFocusedElem.scrollLeft,
+              top: curFocusedElem.scrollTop
+            });
+        "function" === typeof containerInfo.focus && containerInfo.focus();
+        for (
+          containerInfo = 0;
+          containerInfo < priorSelectionInformation.length;
+          containerInfo++
+        )
+          (curFocusedElem = priorSelectionInformation[containerInfo]),
+            (curFocusedElem.element.scrollLeft = curFocusedElem.left),
+            (curFocusedElem.element.scrollTop = curFocusedElem.top);
+      }
     }
     function constructSelectEvent(
       dispatchQueue,
@@ -26486,6 +26483,85 @@ __DEV__ &&
         ? HostContextNamespaceNone
         : parentNamespace;
     }
+    function prepareForCommit(containerInfo) {
+      eventsEnabled = _enabled;
+      containerInfo = getActiveElementDeep(containerInfo);
+      if (hasSelectionCapabilities(containerInfo)) {
+        if ("selectionStart" in containerInfo)
+          var JSCompiler_temp = {
+            start: containerInfo.selectionStart,
+            end: containerInfo.selectionEnd
+          };
+        else
+          a: {
+            JSCompiler_temp =
+              ((JSCompiler_temp = containerInfo.ownerDocument) &&
+                JSCompiler_temp.defaultView) ||
+              window;
+            var selection =
+              JSCompiler_temp.getSelection && JSCompiler_temp.getSelection();
+            if (selection && 0 !== selection.rangeCount) {
+              JSCompiler_temp = selection.anchorNode;
+              var anchorOffset = selection.anchorOffset,
+                focusNode = selection.focusNode;
+              selection = selection.focusOffset;
+              try {
+                JSCompiler_temp.nodeType, focusNode.nodeType;
+              } catch (e$9) {
+                JSCompiler_temp = null;
+                break a;
+              }
+              var length = 0,
+                start = -1,
+                end = -1,
+                indexWithinAnchor = 0,
+                indexWithinFocus = 0,
+                node = containerInfo,
+                parentNode = null;
+              b: for (;;) {
+                for (var next; ; ) {
+                  node !== JSCompiler_temp ||
+                    (0 !== anchorOffset && 3 !== node.nodeType) ||
+                    (start = length + anchorOffset);
+                  node !== focusNode ||
+                    (0 !== selection && 3 !== node.nodeType) ||
+                    (end = length + selection);
+                  3 === node.nodeType && (length += node.nodeValue.length);
+                  if (null === (next = node.firstChild)) break;
+                  parentNode = node;
+                  node = next;
+                }
+                for (;;) {
+                  if (node === containerInfo) break b;
+                  parentNode === JSCompiler_temp &&
+                    ++indexWithinAnchor === anchorOffset &&
+                    (start = length);
+                  parentNode === focusNode &&
+                    ++indexWithinFocus === selection &&
+                    (end = length);
+                  if (null !== (next = node.nextSibling)) break;
+                  node = parentNode;
+                  parentNode = node.parentNode;
+                }
+                node = next;
+              }
+              JSCompiler_temp =
+                -1 === start || -1 === end ? null : { start: start, end: end };
+            } else JSCompiler_temp = null;
+          }
+        JSCompiler_temp = JSCompiler_temp || { start: 0, end: 0 };
+      } else JSCompiler_temp = null;
+      selectionInformation = {
+        focusedElem: containerInfo,
+        selectionRange: JSCompiler_temp
+      };
+      containerInfo = null;
+      JSCompiler_temp = selectionInformation.focusedElem;
+      null !== JSCompiler_temp &&
+        (containerInfo = getClosestInstanceFromNode(JSCompiler_temp));
+      _enabled = !1;
+      return containerInfo;
+    }
     function beforeActiveInstanceBlur(internalInstanceHandle) {
       _enabled = !0;
       var target = selectionInformation.focusedElem,
@@ -27673,6 +27749,16 @@ __DEV__ &&
         }
       }
       return node;
+    }
+    function getNextHydratableSiblingAfterSingleton(
+      type,
+      currentHydratableInstance
+    ) {
+      return isSingletonScope(type)
+        ? ((type = previousHydratableOnEnteringScopedSingleton),
+          (previousHydratableOnEnteringScopedSingleton = null),
+          type)
+        : currentHydratableInstance;
     }
     function describeHydratableInstanceForDevWarnings(instance) {
       if (1 === instance.nodeType) {
@@ -32562,6 +32648,7 @@ __DEV__ &&
       pendingPassiveTransitions = null,
       pendingRecoverableErrors = null,
       pendingViewTransition = null,
+      pendingEffectsHostReleased = !1,
       pendingViewTransitionEvents = null,
       pendingTransitionTypes = null,
       pendingDidIncludeRenderPhaseUpdate = !1,
@@ -33890,11 +33977,11 @@ __DEV__ &&
       return_targetInst = null;
     (function () {
       var isomorphicReactPackageVersion = React.version;
-      if ("19.3.0-www-modern-eba672e1-20261217" !== isomorphicReactPackageVersion)
+      if ("19.3.0-www-modern-cb7d33e7-20261219" !== isomorphicReactPackageVersion)
         throw Error(
           'Incompatible React versions: The "react" and "react-dom" packages must have the exact same version. Instead got:\n  - react:      ' +
             (isomorphicReactPackageVersion +
-              "\n  - react-dom:  19.3.0-www-modern-eba672e1-20261217\nLearn more: https://react.dev/warnings/version-mismatch")
+              "\n  - react-dom:  19.3.0-www-modern-cb7d33e7-20261219\nLearn more: https://react.dev/warnings/version-mismatch")
         );
     })();
     ("function" === typeof Map &&
@@ -33937,10 +34024,10 @@ __DEV__ &&
       !(function () {
         var internals = {
           bundleType: 1,
-          version: "19.3.0-www-modern-eba672e1-20261217",
+          version: "19.3.0-www-modern-cb7d33e7-20261219",
           rendererPackageName: "react-dom",
           currentDispatcherRef: ReactSharedInternals,
-          reconcilerVersion: "19.3.0-www-modern-eba672e1-20261217"
+          reconcilerVersion: "19.3.0-www-modern-cb7d33e7-20261219"
         };
         internals.overrideHookState = overrideHookState;
         internals.overrideHookStateDeletePath = overrideHookStateDeletePath;
@@ -34740,5 +34827,5 @@ __DEV__ &&
     exports.useFormStatus = function () {
       return resolveDispatcher().useHostTransitionStatus();
     };
-    exports.version = "19.3.0-www-modern-eba672e1-20261217";
+    exports.version = "19.3.0-www-modern-cb7d33e7-20261219";
   })();

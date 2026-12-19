@@ -7,7 +7,7 @@
  * @noflow
  * @nolint
  * @preventMunge
- * @generated SignedSource<<bbaac3de182514b791fb5ae917b53784>>
+ * @generated SignedSource<<ebb8bef878805a8cfb57483617c8ba97>>
  */
 
 "use strict";
@@ -18,13 +18,13 @@
 require("react-native/setup-env");
 var React = require("react"),
   reactPrivateInterface = require("react-native/react-private-interface"),
-  dynamicFlagsUntyped = require("ReactNativeInternalFeatureFlags"),
+  dynamicFlags = require("ReactNativeInternalFeatureFlags"),
   Scheduler = require("scheduler"),
   assign = Object.assign,
-  alwaysThrottleRetries = dynamicFlagsUntyped.alwaysThrottleRetries,
-  enableObjectFiber = dynamicFlagsUntyped.enableObjectFiber,
+  alwaysThrottleRetries = dynamicFlags.alwaysThrottleRetries,
+  enableObjectFiber = dynamicFlags.enableObjectFiber,
   passChildrenWhenCloningPersistedNodes =
-    dynamicFlagsUntyped.passChildrenWhenCloningPersistedNodes;
+    dynamicFlags.passChildrenWhenCloningPersistedNodes;
 function getNearestMountedFiber(fiber) {
   for (var node = fiber, nextNode = node; nextNode && !nextNode.alternate; )
     (node = nextNode),
@@ -4228,8 +4228,25 @@ function rerenderReducer(reducer) {
   if (null !== lastRenderPhaseUpdate) {
     queue.pending = null;
     var update = (lastRenderPhaseUpdate = lastRenderPhaseUpdate.next);
-    do (newState = reducer(newState, update.action)), (update = update.next);
-    while (update !== lastRenderPhaseUpdate);
+    do {
+      var action = update.action;
+      newState = reducer(newState, action);
+      var baseQueueLast = hook.baseQueue;
+      null !== baseQueueLast &&
+        ((action = {
+          lane: 0,
+          revertLane: 0,
+          gesture: null,
+          action: action,
+          hasEagerState: update.hasEagerState,
+          eagerState: update.eagerState,
+          next: null
+        }),
+        (action.next = baseQueueLast.next),
+        (baseQueueLast.next = action),
+        (hook.baseQueue = action));
+      update = update.next;
+    } while (update !== lastRenderPhaseUpdate);
     objectIs(newState, hook.memoizedState) || (didReceiveUpdate = !0);
     hook.memoizedState = newState;
     null === hook.baseQueue && (hook.baseState = newState);
@@ -8674,32 +8691,33 @@ function commitParentExitViewTransitions(parent, gesture) {
   }
 }
 function commitEnterViewTransitions(placement, gesture) {
-  if (30 === placement.tag) {
-    var state = placement.stateNode,
-      props = placement.memoizedProps,
-      name = getViewTransitionName(props, state),
-      className = getViewTransitionClassName(
-        props.default,
-        state.paired ? props.share : props.enter
-      );
-    "none" !== className
-      ? applyViewTransitionToHostInstances(
-          placement,
-          name,
-          className,
-          null,
-          !1
-        ) &&
-        (commitAppearingPairViewTransitions(placement),
-        state.paired ||
-          (gesture || scheduleViewTransitionEvent(placement, props.onEnter),
-          commitParentEnterViewTransitions(placement, gesture)))
-      : commitAppearingPairViewTransitions(placement);
-  } else if (0 !== (placement.subtreeFlags & 33554432))
-    for (placement = placement.child; null !== placement; )
-      commitEnterViewTransitions(placement, gesture),
-        (placement = placement.sibling);
-  else commitAppearingPairViewTransitions(placement);
+  if (22 !== placement.tag || null === placement.memoizedState)
+    if (30 === placement.tag) {
+      var state = placement.stateNode,
+        props = placement.memoizedProps,
+        name = getViewTransitionName(props, state),
+        className = getViewTransitionClassName(
+          props.default,
+          state.paired ? props.share : props.enter
+        );
+      "none" !== className
+        ? applyViewTransitionToHostInstances(
+            placement,
+            name,
+            className,
+            null,
+            !1
+          ) &&
+          (commitAppearingPairViewTransitions(placement),
+          state.paired ||
+            (gesture || scheduleViewTransitionEvent(placement, props.onEnter),
+            commitParentEnterViewTransitions(placement, gesture)))
+        : commitAppearingPairViewTransitions(placement);
+    } else if (0 !== (placement.subtreeFlags & 33554432))
+      for (placement = placement.child; null !== placement; )
+        commitEnterViewTransitions(placement, gesture),
+          (placement = placement.sibling);
+    else commitAppearingPairViewTransitions(placement);
 }
 function commitDeletedPairViewTransitions(deletion) {
   if (
@@ -8744,35 +8762,42 @@ function commitDeletedPairViewTransitions(deletion) {
   }
 }
 function commitExitViewTransitions(deletion) {
-  if (30 === deletion.tag) {
-    var props = deletion.memoizedProps,
-      name = getViewTransitionName(props, deletion.stateNode),
-      pair =
-        null !== appearingViewTransitions
-          ? appearingViewTransitions.get(name)
-          : void 0,
-      className = getViewTransitionClassName(
-        props.default,
-        void 0 !== pair ? props.share : props.exit
-      );
-    "none" !== className &&
-      applyViewTransitionToHostInstances(deletion, name, className, null, !1) &&
-      (void 0 !== pair
-        ? ((className = deletion.stateNode),
-          (pair.paired = className),
-          (className.paired = pair),
-          appearingViewTransitions.delete(name),
-          scheduleViewTransitionEvent(deletion, props.onShare))
-        : (scheduleViewTransitionEvent(deletion, props.onExit),
-          commitParentExitViewTransitions(deletion, !1)));
-    null !== appearingViewTransitions &&
-      commitDeletedPairViewTransitions(deletion);
-  } else if (0 !== (deletion.subtreeFlags & 33554432))
-    for (deletion = deletion.child; null !== deletion; )
-      commitExitViewTransitions(deletion), (deletion = deletion.sibling);
-  else
-    null !== appearingViewTransitions &&
-      commitDeletedPairViewTransitions(deletion);
+  if (22 !== deletion.tag || null === deletion.memoizedState)
+    if (30 === deletion.tag) {
+      var props = deletion.memoizedProps,
+        name = getViewTransitionName(props, deletion.stateNode),
+        pair =
+          null !== appearingViewTransitions
+            ? appearingViewTransitions.get(name)
+            : void 0,
+        className = getViewTransitionClassName(
+          props.default,
+          void 0 !== pair ? props.share : props.exit
+        );
+      "none" !== className &&
+        applyViewTransitionToHostInstances(
+          deletion,
+          name,
+          className,
+          null,
+          !1
+        ) &&
+        (void 0 !== pair
+          ? ((className = deletion.stateNode),
+            (pair.paired = className),
+            (className.paired = pair),
+            appearingViewTransitions.delete(name),
+            scheduleViewTransitionEvent(deletion, props.onShare))
+          : (scheduleViewTransitionEvent(deletion, props.onExit),
+            commitParentExitViewTransitions(deletion, !1)));
+      null !== appearingViewTransitions &&
+        commitDeletedPairViewTransitions(deletion);
+    } else if (0 !== (deletion.subtreeFlags & 33554432))
+      for (deletion = deletion.child; null !== deletion; )
+        commitExitViewTransitions(deletion), (deletion = deletion.sibling);
+    else
+      null !== appearingViewTransitions &&
+        commitDeletedPairViewTransitions(deletion);
 }
 function commitNestedViewTransitions(changedParent) {
   for (changedParent = changedParent.child; null !== changedParent; ) {
@@ -8809,12 +8834,13 @@ function restorePairedViewTransitions(parent) {
     }
 }
 function restoreEnterOrExitViewTransitions(fiber) {
-  if (30 === fiber.tag)
-    (fiber.stateNode.paired = null), restorePairedViewTransitions(fiber);
-  else if (0 !== (fiber.subtreeFlags & 33554432))
-    for (fiber = fiber.child; null !== fiber; )
-      restoreEnterOrExitViewTransitions(fiber), (fiber = fiber.sibling);
-  else restorePairedViewTransitions(fiber);
+  if (22 !== fiber.tag || null === fiber.memoizedState)
+    if (30 === fiber.tag)
+      (fiber.stateNode.paired = null), restorePairedViewTransitions(fiber);
+    else if (0 !== (fiber.subtreeFlags & 33554432))
+      for (fiber = fiber.child; null !== fiber; )
+        restoreEnterOrExitViewTransitions(fiber), (fiber = fiber.sibling);
+    else restorePairedViewTransitions(fiber);
 }
 function measureViewTransitionHostInstancesRecursive(
   parentViewTransition,
@@ -8925,8 +8951,16 @@ function commitBeforeMutationEffects(root, firstChild, committedLanes) {
     if (root) {
       var deletions = committedLanes.deletions;
       if (null !== deletions)
-        for (var i = 0; i < deletions.length; i++)
-          root && commitExitViewTransitions(deletions[i]);
+        for (
+          var wasHidden =
+              22 === committedLanes.tag &&
+              null !== committedLanes.alternate &&
+              null !== committedLanes.alternate.memoizedState,
+            i = 0;
+          i < deletions.length;
+          i++
+        )
+          root && !wasHidden && commitExitViewTransitions(deletions[i]);
     }
     if (null === committedLanes.alternate && 0 !== (committedLanes.flags & 2))
       root && trackEnterViewTransitions(committedLanes),
@@ -12033,6 +12067,7 @@ function replaySuspendedUnitOfWork(unitOfWork) {
         workInProgressRootRenderLanes
       );
       break;
+    case 27:
     case 5:
       resetHooksOnUnwind(next);
     default:
@@ -13211,16 +13246,16 @@ batchedUpdatesImpl = function (fn, a) {
   return fn(a);
 };
 var roots = new Map(),
-  internals$jscomp$inline_1526 = {
+  internals$jscomp$inline_1527 = {
     bundleType: 0,
-    version: "19.3.0-native-fb-eba672e1-20261217",
+    version: "19.3.0-native-fb-cb7d33e7-20261219",
     rendererPackageName: "react-native-renderer",
     currentDispatcherRef: ReactSharedInternals,
-    reconcilerVersion: "19.3.0-native-fb-eba672e1-20261217"
+    reconcilerVersion: "19.3.0-native-fb-cb7d33e7-20261219"
   };
 null !== extraDevToolsConfig &&
-  (internals$jscomp$inline_1526.rendererConfig = extraDevToolsConfig);
-internals$jscomp$inline_1526.getLaneLabelMap = function () {
+  (internals$jscomp$inline_1527.rendererConfig = extraDevToolsConfig);
+internals$jscomp$inline_1527.getLaneLabelMap = function () {
   for (
     var map = new Map(), lane = 1, index$167 = 0;
     31 > index$167;
@@ -13232,20 +13267,20 @@ internals$jscomp$inline_1526.getLaneLabelMap = function () {
   }
   return map;
 };
-internals$jscomp$inline_1526.injectProfilingHooks = function (profilingHooks) {
+internals$jscomp$inline_1527.injectProfilingHooks = function (profilingHooks) {
   injectedProfilingHooks = profilingHooks;
 };
 if ("undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__) {
-  var hook$jscomp$inline_1837 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
+  var hook$jscomp$inline_1838 = __REACT_DEVTOOLS_GLOBAL_HOOK__;
   if (
-    !hook$jscomp$inline_1837.isDisabled &&
-    hook$jscomp$inline_1837.supportsFiber
+    !hook$jscomp$inline_1838.isDisabled &&
+    hook$jscomp$inline_1838.supportsFiber
   )
     try {
-      (rendererID = hook$jscomp$inline_1837.inject(
-        internals$jscomp$inline_1526
+      (rendererID = hook$jscomp$inline_1838.inject(
+        internals$jscomp$inline_1527
       )),
-        (injectedHook = hook$jscomp$inline_1837);
+        (injectedHook = hook$jscomp$inline_1838);
     } catch (err) {}
 }
 exports.createPortal = function (children, containerTag) {
